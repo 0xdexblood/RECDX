@@ -2,7 +2,7 @@
 
 A lightweight, single-file query builder for the Wayback Machine CDX API. Pick a recipe, tune the filters, copy the query. Built for passive recon.
 
-![RECDX screenshot](screen.png)
+![RECDX screenshot](Sscreen.png)
 
 
 ## Features
