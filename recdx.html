@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RECDX v1</title>
+<style>
+:root{--bg:#f6f6f3;--panel:#fff;--panel2:#eeeeea;--line:#cfcfca;--text:#1d1d1b;--muted:#74746d;--red:#d4301a;--orange:#c2570c;color-scheme:light;--mono:ui-monospace,'SF Mono','JetBrains Mono',Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#131313;--panel:#1b1b1a;--panel2:#242422;--line:#3a3a37;--text:#e9e9e5;--muted:#8c8c85;--red:#ff5a43;--orange:#ff9a3c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#131313;--panel:#1b1b1a;--panel2:#242422;--line:#3a3a37;--text:#e9e9e5;--muted:#8c8c85;--red:#ff5a43;--orange:#ff9a3c;color-scheme:dark}
+:root[data-theme="light"]{--bg:#f6f6f3;--panel:#fff;--panel2:#eeeeea;--line:#cfcfca;--text:#1d1d1b;--muted:#74746d;--red:#d4301a;--orange:#c2570c;color-scheme:light}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font:13px/1.55 var(--mono)}
+a{color:var(--orange);text-decoration:none}a:hover{color:var(--red);text-decoration:underline}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 16px 56px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:18px;border-bottom:1px solid var(--line);padding-bottom:14px}
+h1{font-size:20px;margin:0;font-weight:700;letter-spacing:.01em}
+h1 i{font-style:normal;color:var(--red)}
+.sub{color:var(--muted);margin:4px 0 0}
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media(min-width:960px){.layout{grid-template-columns:minmax(0,6fr) minmax(0,5fr)}.sticky{position:sticky;top:14px;align-self:start}}
+.card{background:var(--panel);border:1px solid var(--line);padding:12px 14px;margin-bottom:12px}
+.card h2{font-size:13px;margin:0 0 10px;color:var(--red);font-weight:700}
+.card h2::before{content:"$ ";color:var(--orange)}
+label.l{display:block;font-size:12px;color:var(--muted);margin:0 0 4px}
+input[type=text],input[type=number],select{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:7px 9px;font:inherit;font-size:12.5px;border-radius:0}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--orange);outline-offset:1px}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.r3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0}
+.chip span{display:block;padding:3px 9px;border:1px solid var(--line);font-size:12px;color:var(--muted);background:var(--panel2)}
+.chip input:checked+span{background:var(--red);border-color:var(--red);color:#fff}
+.chip input:focus-visible+span{outline:2px solid var(--orange)}
+.presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.preset{text-align:left;background:var(--panel2);border:1px solid var(--line);padding:7px 9px;color:var(--text);cursor:pointer;font:inherit;border-radius:0}
+.preset b{display:block;font-size:12.5px}
+.preset small{color:var(--muted);font-size:11.5px;line-height:1.3;display:block}
+.preset:hover{border-color:var(--orange)}
+button.btn{background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:7px 12px;cursor:pointer;font:inherit;font-size:12.5px;border-radius:0}
+button.btn:hover{border-color:var(--orange)}
+button.go{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+button.go:hover{border-color:var(--orange)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.out{background:var(--panel2);border:1px solid var(--line);padding:10px 12px;font-size:12px;word-break:break-all;color:var(--orange);max-height:240px;overflow:auto;white-space:pre-wrap}
+.note{font-size:12px;color:var(--muted);margin:8px 0 0}
+.warn{color:var(--red)}
+details{margin-bottom:6px}
+summary{cursor:pointer;color:var(--red);font-size:13px;font-weight:700}
+ul.tips{margin:8px 0 0;padding-left:18px;font-size:12.5px;color:var(--muted)}
+ul.tips li{margin-bottom:6px}
+ul.tips b{color:var(--text)}
+.chk{display:flex;align-items:center;gap:7px;font-size:12.5px;margin-bottom:8px}
+.chk input{accent-color:var(--red)}
+footer{margin-top:22px;padding-top:12px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>RECDX <i>v1</i></h1>
+    <p class="sub">Wayback CDX query builder for passive recon. by <a href="https://github.com/0xdexblood" target="_blank" rel="noopener">0xdexblood</a></p>
+  </div>
+  <button class="btn" id="themeBtn" type="button">theme</button>
+</header>
+
+<div class="layout">
+<div>
+  <div class="card">
+    <h2>recipes</h2>
+    <div class="presets" id="presets"></div>
+  </div>
+
+  <div class="card">
+    <h2>target</h2>
+    <div class="r2">
+      <div><label class="l" for="domain">domain or url</label><input type="text" id="domain" data-p value="example.com" placeholder="example.com or example.com/api/"></div>
+      <div><label class="l" for="match">scope</label>
+        <select id="match" data-p>
+          <option value="domain">domain + all subdomains</option>
+          <option value="host">exact host only</option>
+          <option value="prefix">path prefix</option>
+          <option value="exact">exact URL</option>
+        </select></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>status codes</h2>
+    <div class="r2"><div><label class="l" for="stMode">mode</label>
+      <select id="stMode" data-p><option value="exclude">exclude selected</option><option value="include">keep only selected</option></select></div></div>
+    <div class="chips" id="stChips"></div>
+  </div>
+
+  <div class="card">
+    <h2>file extensions</h2>
+    <div class="chips" id="extChips"></div>
+    <label class="l" for="extCustom">extra extensions, comma separated</label>
+    <input type="text" id="extCustom" data-p placeholder="bak,old,sql">
+  </div>
+
+  <div class="card">
+    <h2>path keywords</h2>
+    <div class="chips" id="kwChips"></div>
+    <label class="l" for="kwCustom">extra keywords, comma separated</label>
+    <input type="text" id="kwCustom" data-p placeholder="staging,backup">
+    <div class="chk" style="margin-top:10px"><input type="checkbox" id="onlyParams" data-p><label for="onlyParams">only URLs with a query string</label></div>
+    <label class="l" for="raw">custom regex on the full URL (Java syntax)</label>
+    <input type="text" id="raw" data-p placeholder="(?i).*(token|secret|apikey)=.*">
+  </div>
+
+  <div class="card">
+    <h2>exclude mimetypes</h2>
+    <div class="chips" id="mmChips"></div>
+  </div>
+
+  <div class="card">
+    <h2>output</h2>
+    <div class="r2">
+      <div><label class="l" for="fl">fields</label>
+        <select id="fl" data-p>
+          <option value="original">original</option>
+          <option value="timestamp,original">timestamp, original</option>
+          <option value="original,statuscode">original, statuscode</option>
+          <option value="timestamp,original,mimetype,statuscode">timestamp, original, mimetype, statuscode</option>
+          <option value="timestamp,statuscode,digest,length">timestamp, statuscode, digest, length</option>
+          <option value="urlkey,timestamp,original,mimetype,statuscode,digest,length">all fields</option>
+        </select></div>
+      <div><label class="l" for="collapse">collapse</label>
+        <select id="collapse" data-p>
+          <option value="urlkey">urlkey, one row per URL</option>
+          <option value="digest">digest, only content changes</option>
+          <option value="timestamp:4">timestamp:4, one per year</option>
+          <option value="timestamp:6">timestamp:6, one per month</option>
+          <option value="timestamp:8">timestamp:8, one per day</option>
+          <option value="">none</option>
+        </select></div>
+    </div>
+    <div class="r3">
+      <div><label class="l" for="from">from</label><input type="text" id="from" data-p placeholder="2018 or 20180101"></div>
+      <div><label class="l" for="to">to</label><input type="text" id="to" data-p placeholder="2024"></div>
+      <div><label class="l" for="limit">limit</label><input type="number" id="limit" data-p value="5000" min="1"></div>
+    </div>
+  </div>
+</div>
+
+<div class="sticky">
+  <div class="card">
+    <h2>query</h2>
+    <div class="out" id="url"></div>
+    <div class="bar">
+      <button class="btn go" id="copyUrl" type="button">copy URL</button>
+      <button class="btn" id="copyCurl" type="button">copy curl</button>
+      <button class="btn" id="copySh" type="button">copy paging script</button>
+      <button class="btn" id="openBtn" type="button">open in tab</button>
+      <button class="btn" id="resetBtn" type="button">reset</button>
+    </div>
+    <p class="note" id="note"></p>
+  </div>
+</div>
+</div>
+
+<footer>RECDX v1 · <a href="https://github.com/0xdexblood" target="_blank" rel="noopener">github.com/0xdexblood</a></footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const ST=['200','301','302','304','400','403','404','500','502','503'];
+const EXT={
+  docs:['xls','xlsx','doc','docx','ppt','pptx','pdf','csv','odt','rtf'],
+  data:['json','xml','yml','yaml','sql','db','sqlite','mdb','txt','md'],
+  backup:['bak','backup','old','orig','save','swp','tmp','dump'],
+  config:['config','conf','cfg','ini','env','properties','htaccess','htpasswd','npmrc'],
+  archive:['zip','tar','gz','tgz','7z','rar','bz2'],
+  logs:['log','logs','out'],
+  keys:['pem','key','pub','crt','p12','pfx','jks','ppk'],
+  scripts:['php','asp','aspx','jsp','jspx','do','action','cgi','py','rb','sh','bat'],
+  js:['js','mjs','map','jsx','ts']
+};
+const KW={
+  admin:['admin','administrator','manage','console','dashboard','panel'],
+  auth:['login','signin','sso','oauth','auth','token','register','reset'],
+  api:['api','graphql','rest','v1','v2','v3','swagger','openapi'],
+  debug:['debug','test','dev','staging','stage','beta','internal','trace','phpinfo'],
+  files:['upload','download','backup','export','file','attachment'],
+  vcs:['\\.git','\\.svn','\\.DS_Store','\\.env','wp-config','web\\.config']
+};
+const MM={
+  images:'image/.*',
+  fonts:'font/.*|application/(x-)?font-.*|application/vnd\\.ms-fontobject',
+  media:'(audio|video)/.*',
+  css:'text/css',
+  revisit:'warc/revisit',
+  binary:'(binary|application)/octet-stream|application/vnd\\.android\\.package-archive',
+  pdf:'application/pdf'
+};
+const MM_DEFAULT=['images','fonts','media','css','revisit'];
+
+function chips(box,prefix,keys,def){
+  $(box).innerHTML=keys.map(k=>`<label class="chip"><input type="checkbox" data-p id="${prefix}_${k}" ${def&&def.includes(k)?'checked':''}><span>${k}</span></label>`).join('');
+}
+chips('stChips','st',ST,['404']);
+chips('extChips','ext',Object.keys(EXT));
+chips('kwChips','kw',Object.keys(KW));
+chips('mmChips','mm',Object.keys(MM),MM_DEFAULT);
+document.querySelectorAll('[data-p]').forEach(e=>{e.dataset.d=e.type==='checkbox'?(e.checked?'1':''):e.value});
+
+const PRESETS=[
+ {n:'Everything, clean',d:'All unique URLs, noise removed',s:{stMode:'exclude',st_404:1}},
+ {n:'Sensitive files',d:'Docs, data, backups, configs, keys, archives that returned 200',s:{stMode:'include',st_200:1,st_404:0,ext_docs:1,ext_data:1,ext_backup:1,ext_config:1,ext_archive:1,ext_logs:1,ext_keys:1,mm_pdf:0}},
+ {n:'Vanished files',d:'Sensitive extensions whose capture is 404, 403 or 301',s:{stMode:'include',st_404:1,st_403:1,st_301:1,ext_docs:1,ext_data:1,ext_backup:1,ext_config:1,ext_archive:1,ext_keys:1,mm_pdf:0}},
+ {n:'JavaScript',d:'JS and source maps for secrets and endpoints',s:{stMode:'include',st_200:1,st_404:0,ext_js:1,mm_css:1}},
+ {n:'Parameters',d:'URLs with a query string, for XSS, SQLi, SSRF, redirects',s:{stMode:'exclude',st_404:1,onlyParams:1,extCustom:''}},
+ {n:'API surface',d:'Paths containing api, graphql, swagger, v1',s:{stMode:'exclude',st_404:1,kw_api:1}},
+ {n:'Admin and auth',d:'Panels, logins, SSO, token and reset flows',s:{stMode:'exclude',st_404:1,kw_admin:1,kw_auth:1}},
+ {n:'Dev leftovers',d:'staging, test, debug, .git, .env, wp-config',s:{stMode:'exclude',st_404:0,kw_debug:1,kw_vcs:1}},
+ {n:'Server errors',d:'5xx captures often leak stack traces and paths',s:{stMode:'include',st_404:0,st_500:1,st_502:1,st_503:1}},
+ {n:'Subdomains',d:'Wildcard scan for forgotten hosts',s:{stMode:'exclude',st_404:0,fl:'original',collapse:'urlkey'}},
+ {n:'Change history',d:'One exact URL, one row per content change',s:{match:'exact',stMode:'exclude',st_404:0,fl:'timestamp,statuscode,digest,length',collapse:'digest',mm_css:0,mm_images:0,mm_fonts:0,mm_media:0,mm_revisit:0}}
+];
+$('presets').innerHTML=PRESETS.map((p,i)=>`<button class="preset" type="button" data-i="${i}"><b>${p.n}</b><small>${p.d}</small></button>`).join('');
+$('presets').addEventListener('click',e=>{
+  const b=e.target.closest('.preset');if(!b)return;
+  resetAll(true);
+  const s=PRESETS[+b.dataset.i].s;
+  for(const k in s){const el=$(k);if(!el)continue;if(el.type==='checkbox')el.checked=!!s[k];else el.value=s[k];}
+  build();
+});
+function resetAll(keepDomain){
+  const dom=$('domain').value;
+  document.querySelectorAll('[data-p]').forEach(e=>{if(e.type==='checkbox')e.checked=!!e.dataset.d;else e.value=e.dataset.d});
+  if(keepDomain)$('domain').value=dom;
+}
+
+const list=v=>v.split(',').map(s=>s.trim().replace(/^\./,'')).filter(Boolean);
+const esc=s=>s.replace(/[.+*?^${}()|[\]\\]/g,'\\$&');
+const checked=p=>[...document.querySelectorAll(`[id^="${p}_"]:checked`)].map(e=>e.id.slice(p.length+1));
+const enc=s=>encodeURIComponent(s).replace(/%3A/g,':').replace(/%7C/g,'|').replace(/%2C/g,',').replace(/%2F/g,'/');
+
+function build(){
+  let dom=$('domain').value.trim().replace(/^https?:\/\//,'')||'example.com';
+  const m=$('match').value;
+  let target=dom;
+  if(m==='domain')target='*.'+dom.replace(/\/.*$/,'')+'/*';
+  else if(m==='host')target=dom.replace(/\/.*$/,'')+'/*';
+  else if(m==='prefix'&&!dom.endsWith('*'))target=dom+'*';
+  const p=[`url=${enc(target)}`,'output=text',`fl=${$('fl').value}`];
+  if($('collapse').value)p.push('collapse='+$('collapse').value);
+  const f=[];
+  const mm=checked('mm').map(k=>MM[k]);
+  if(mm.length)f.push('!mimetype:'+mm.join('|'));
+  const sc=checked('st');
+  if(sc.length)f.push((($('stMode').value==='exclude')?'!':'')+'statuscode:'+sc.join('|'));
+  const ex=[...checked('ext').flatMap(k=>EXT[k]),...list($('extCustom').value)];
+  if(ex.length)f.push('original:(?i).*\\.('+[...new Set(ex)].map(esc).join('|')+')(\\?.*)?$');
+  const kw=[...checked('kw').flatMap(k=>KW[k]),...list($('kwCustom').value).map(esc)];
+  if(kw.length)f.push('original:(?i).*('+[...new Set(kw)].join('|')+').*');
+  if($('onlyParams').checked)f.push('original:.*\\?.*=.*');
+  if($('raw').value.trim())f.push('original:'+$('raw').value.trim());
+  f.forEach(x=>p.push('filter='+enc(x)));
+  if($('from').value.trim())p.push('from='+$('from').value.trim());
+  if($('to').value.trim())p.push('to='+$('to').value.trim());
+  const base='https://web.archive.org/cdx/search/cdx?'+p.join('&');
+  window.BASE=base;
+  $('url').textContent=base+'&limit='+($('limit').value||5000);
+  const n=[];
+  if(m==='domain'&&dom.includes('/'))n.push('Scope is domain, so the path in the target is ignored. Use path prefix to keep it.');
+  if(sc.length&&$('stMode').value==='include'&&mm.includes(MM.revisit))n.push('Revisit rows are excluded, and those often have no status code.');
+  $('note').innerHTML=n.map(x=>'<span class="warn">'+x+'</span>').join(' ')||('filters in use: '+f.length+', all ANDed');
+  save();
+  return base;
+}
+document.addEventListener('input',e=>{if(e.target.matches('[data-p]'))build()});
+document.addEventListener('change',e=>{if(e.target.matches('[data-p]'))build()});
+
+function save(){try{const o={};document.querySelectorAll('[data-p]').forEach(e=>o[e.id]=e.type==='checkbox'?e.checked:e.value);localStorage.setItem('recdx1',JSON.stringify(o))}catch(e){}}
+function load(){try{const o=JSON.parse(localStorage.getItem('recdx1')||'null');if(!o)return;for(const k in o){const e=$(k);if(!e)continue;if(e.type==='checkbox')e.checked=o[k];else e.value=o[k]}}catch(e){}}
+
+const flash=(b,t)=>{const o=b.textContent;b.textContent=t;setTimeout(()=>b.textContent=o,1100)};
+async function copy(t,b){try{await navigator.clipboard.writeText(t);flash(b,'copied')}catch(e){flash(b,'blocked')}}
+const full=()=>BASE+'&limit='+($('limit').value||5000);
+$('copyUrl').onclick=e=>copy(full(),e.target);
+$('copyCurl').onclick=e=>copy(`curl -s '${full()}' | sort -u > cdx_out.txt`,e.target);
+$('openBtn').onclick=()=>window.open(full(),'_blank','noopener');
+$('resetBtn').onclick=()=>{resetAll(true);build()};
+$('copySh').onclick=e=>copy(`#!/usr/bin/env bash
+BASE='${BASE}'
+OUT=cdx_out.txt; : > "$OUT"; KEY=""
+while :; do
+  R=$(curl -s "$BASE&limit=100000&showResumeKey=true\${KEY:+&resumeKey=$KEY}")
+  printf '%s\\n' "$R" | sed '/^$/,$d' >> "$OUT"
+  KEY=$(printf '%s\\n' "$R" | sed -n '/^$/{n;p;}')
+  [ -z "$KEY" ] && break
+  sleep 1
+done
+sort -u "$OUT" -o "$OUT"; wc -l "$OUT"`,e.target);
+
+$('themeBtn').onclick=()=>{
+  const r=document.documentElement,cur=r.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+  r.setAttribute('data-theme',cur==='dark'?'light':'dark');
+};
+load();build();
+</script>
+</body>
+</html>
