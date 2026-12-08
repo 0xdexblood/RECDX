@@ -19,9 +19,7 @@ A lightweight, single-file query builder for the Wayback Machine CDX API. Pick a
 
 Download `recdx.html` and open it in your browser. That is all you need.
 
-## Disclaimer
 
-Use RECDX only on targets you are authorised to test. The queries go to the public Wayback Machine, not to the target.
 
 ![RECDX demo](1.gif)
 
